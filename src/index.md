@@ -80,7 +80,7 @@ description: TRANSCRIPT is a seasonal magazine, featuring literary essays, short
   </figure>
   <figure class="issue-preview">
     {% themedImage "./src/assets/images/issue-four/shop-issue-four-00.jpg", "The cover of ISSUE FOUR", "(max-width: 1264px) 100vw, 1200px" %}
-    {% themedImage "./src/assets/images/issue-four/shop-issue-four-01.jpg", "ISSUE FOUR, photo 2 of 5", "(max-width: 1264px) 100vw, 1200px" %}
+    {% themedImage "./src/assets/images/issue-four/shop-issue-four-02.jpg", "ISSUE FOUR, photo 2 of 5", "(max-width: 1264px) 100vw, 1200px" %}
     {% themedImage "./src/assets/images/issue-four/shop-issue-four-04.jpg", "ISSUE FOUR, photo 3 of 5", "(max-width: 1264px) 100vw, 1200px" %}
     {% themedImage "./src/assets/images/issue-four/shop-issue-four-06.jpg", "ISSUE FOUR, photo 4 of 5", "(max-width: 1264px) 100vw, 1200px" %}
     {% themedImage "./src/assets/images/issue-four/shop-issue-four-08.jpg", "ISSUE FOUR, photo 5 of 5", "(max-width: 1264px) 100vw, 1200px" %}

@@ -243,6 +243,11 @@ h1 {
     display: flex;
     align-items: center;
     justify-content: center;
+    /* Logo and tagline share the first screen */
+    flex-direction: column;
+    gap: var(--spacing-md);
+    padding: 0 var(--spacing-sm);
+    box-sizing: border-box;
 }
 
 .logo-header img {

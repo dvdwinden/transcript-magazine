@@ -6,11 +6,8 @@ description: TRANSCRIPT is a seasonal magazine, featuring literary essays, short
 
 <div class="logo-header">
   <img src="/assets/images/transcript-magazine-black.svg" alt="TRANSCRIPT Magazine" />
-</div>
-
-<section class="fullscreen tagline-section">
   <h2 class="subtitle">A seasonal magazine, featuring literary essays, short stories, poetry, and everything in-between.</h2>
-</section>
+</div>
 
 <section class="fullscreen postcard-section">
   <div class="postcard">

@@ -818,6 +818,15 @@ h2.subtitle {
     }
 }
 
+/* Arrows after links (“Buy your copy ↓”): part of the link, so they’re
+   clickable, but kept out of the underline. An inline-block child doesn’t
+   inherit its parent’s text decoration; the margin stands in for the space. */
+a .arrow {
+    display: inline-block;
+    margin-left: 0.3em;
+    text-decoration: none;
+}
+
 /* Thanks page: logo and message together on one screen */
 .thanks-section {
     flex-direction: column;

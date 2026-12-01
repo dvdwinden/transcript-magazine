@@ -22,7 +22,7 @@ description: TRANSCRIPT is a seasonal magazine, featuring literary essays, short
   <div class="description-inner">
     <p><em>TRANSCRIPT</em> &nbsp;was born out of a desire to create a written and visual record of things. To capture what has been said, or what roughly has been said. To copy what we hear, so we can hear again. To create an echo. Or as Georges Perec wrote in <em>Species of Spaces</em> (1973): “to write: to try meticulously to retain something, to cause something to survive; to wrest a few precise scraps from the void as it grows, to leave somewhere a furrow, a trace, a mark or a few signs”.</p>
     <p>Over the course of two years we created four issues, one for every season, featuring a variety of work by writers and visual artists: essays, short stories, travelogues, poetry, illustrations, and photography.</p>
-    <p class="buy-your-copy"><a href="#buy">Buy your copy ↓</a></p>
+    <p class="buy-your-copy"><a href="#buy">Buy your copy<span class="arrow" aria-hidden="true">↓</span></a></p>
   </div>
 </section>
 
@@ -68,7 +68,7 @@ description: TRANSCRIPT is a seasonal magazine, featuring literary essays, short
     {% themedImage "./src/assets/images/issue-two/shop-issue-two-06.jpg", "ISSUE TWO, photo 3 of 5", "(max-width: 1264px) 100vw, 1200px" %}
     {% themedImage "./src/assets/images/issue-two/shop-issue-two-12.jpg", "ISSUE TWO, photo 4 of 5", "(max-width: 1264px) 100vw, 1200px" %}
     {% themedImage "./src/assets/images/issue-two/shop-issue-two-15.jpg", "ISSUE TWO, photo 5 of 5", "(max-width: 1264px) 100vw, 1200px" %}
-    <figcaption><em>ISSUE TWO</em> (<a href="#buy">buy ↓</a>)</figcaption>
+    <figcaption><em>ISSUE TWO</em> (<a href="#buy">buy<span class="arrow" aria-hidden="true">↓</span></a>)</figcaption>
   </figure>
   <figure class="issue-preview">
     {% themedImage "./src/assets/images/issue-three/shop-issue-three-00.jpg", "The cover of ISSUE THREE", "(max-width: 1264px) 100vw, 1200px" %}
@@ -76,7 +76,7 @@ description: TRANSCRIPT is a seasonal magazine, featuring literary essays, short
     {% themedImage "./src/assets/images/issue-three/shop-issue-three-04.jpg", "ISSUE THREE, photo 3 of 5", "(max-width: 1264px) 100vw, 1200px" %}
     {% themedImage "./src/assets/images/issue-three/shop-issue-three-07.jpg", "ISSUE THREE, photo 4 of 5", "(max-width: 1264px) 100vw, 1200px" %}
     {% themedImage "./src/assets/images/issue-three/shop-issue-three-08.jpg", "ISSUE THREE, photo 5 of 5", "(max-width: 1264px) 100vw, 1200px" %}
-    <figcaption><em>ISSUE THREE</em> (<a href="#buy">buy ↓</a>)</figcaption>
+    <figcaption><em>ISSUE THREE</em> (<a href="#buy">buy<span class="arrow" aria-hidden="true">↓</span></a>)</figcaption>
   </figure>
   <figure class="issue-preview">
     {% themedImage "./src/assets/images/issue-four/shop-issue-four-00.jpg", "The cover of ISSUE FOUR", "(max-width: 1264px) 100vw, 1200px" %}
@@ -84,7 +84,7 @@ description: TRANSCRIPT is a seasonal magazine, featuring literary essays, short
     {% themedImage "./src/assets/images/issue-four/shop-issue-four-04.jpg", "ISSUE FOUR, photo 3 of 5", "(max-width: 1264px) 100vw, 1200px" %}
     {% themedImage "./src/assets/images/issue-four/shop-issue-four-06.jpg", "ISSUE FOUR, photo 4 of 5", "(max-width: 1264px) 100vw, 1200px" %}
     {% themedImage "./src/assets/images/issue-four/shop-issue-four-08.jpg", "ISSUE FOUR, photo 5 of 5", "(max-width: 1264px) 100vw, 1200px" %}
-    <figcaption><em>ISSUE FOUR</em> (<a href="#buy">buy ↓</a>)</figcaption>
+    <figcaption><em>ISSUE FOUR</em> (<a href="#buy">buy<span class="arrow" aria-hidden="true">↓</span></a>)</figcaption>
   </figure>
 </section>
 

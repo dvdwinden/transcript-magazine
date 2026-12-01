@@ -60,6 +60,7 @@
     
     /* Invert logos and icons for dark mode */
     .logo-header img,
+    .thanks-logo img,
     .sticky-logo {
         filter: invert(1);
     }
@@ -815,6 +816,31 @@ h2.subtitle {
         filter: none;
         transform: translate(-50%, 0);
     }
+}
+
+/* Thanks page: logo and message together on one screen */
+.thanks-section {
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.thanks-logo img {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+}
+
+.thanks-section .description-inner {
+    text-align: center;
+    font-style: italic;
+}
+
+.thanks-section a:not(.thanks-logo) {
+    text-decoration: underline;
+    text-decoration-color: var(--color-link-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
 }
 
 .signoff-section .description-inner {

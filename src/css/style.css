@@ -321,7 +321,8 @@ h2.subtitle {
 }
 
 .buy-section a,
-.signoff-section a {
+.signoff-section a,
+.buy-your-copy a {
     text-decoration: underline;
     text-decoration-color: var(--color-link-underline);
     text-decoration-thickness: 1px;
@@ -330,13 +331,490 @@ h2.subtitle {
 }
 
 .buy-section a:hover,
-.signoff-section a:hover {
+.signoff-section a:hover,
+.buy-your-copy a:hover {
     opacity: 0.6;
     text-decoration-color: var(--color-link-underline-hover);
 }
 
 .buy-section .sold-out {
     color: var(--color-muted);
+}
+
+.buy-section .stock-left {
+    font-size: 1rem;
+    color: var(--color-muted);
+}
+
+/* Order form: checkboxes and radios read as text links, like the rest of
+   the page. The inputs stay in the DOM (and focusable) but out of sight. */
+.shop .toggle {
+    position: relative;
+    cursor: pointer;
+}
+
+.shop .toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.shop .toggle span {
+    text-decoration: underline;
+    text-decoration-color: var(--color-link-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    transition: opacity var(--transition-speed), text-decoration-color var(--transition-speed);
+}
+
+.shop .toggle:hover span {
+    opacity: 0.6;
+    text-decoration-color: var(--color-link-underline-hover);
+}
+
+.shop .toggle input:focus-visible + span,
+.shop .toggle input:focus-visible ~ .on,
+.shop .checkout:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+}
+
+.shop .toggle .on {
+    display: none;
+}
+
+.shop .toggle input:checked ~ .off {
+    display: none;
+}
+
+.shop .toggle input:checked ~ .on {
+    display: inline;
+}
+
+/* Chosen states: solid underline, so the selection is visible at a glance */
+.shop .toggle input:checked ~ span {
+    text-decoration-color: currentColor;
+}
+
+/* Copies counter: "− 2 +" in the running text, replacing "add to order" */
+.shop .qty {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+}
+
+.shop .qty[hidden] {
+    display: none;
+}
+
+.shop .step {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0 0.2em;
+    cursor: pointer;
+    transition: opacity var(--transition-speed);
+}
+
+.shop .step:not(:disabled):hover {
+    opacity: 0.6;
+}
+
+/* + at the limit of copies per issue */
+.shop .step:disabled {
+    color: var(--color-muted);
+    cursor: default;
+}
+
+.shop .step:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+}
+
+.shop .qty input {
+    width: 1.6ch;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-align: center;
+    background: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.shop .qty input::-webkit-inner-spin-button,
+.shop .qty input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Order sheet: three sections (issues, shipping, total), each a stack of
+   rows with the name on the left and price and action lined up on the right,
+   divided by hairlines like a printed order form. */
+.shop {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    text-align: left;
+    font-variant-numeric: oldstyle-nums;
+}
+
+.shop .order-section {
+    margin: 0;
+    padding: var(--spacing-xs) 0;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    min-width: 0;
+}
+
+.shop .order-section:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.shop .order-section legend {
+    float: left;
+    width: 100%;
+    padding: 0 0 0.25rem;
+}
+
+.shop .order-row {
+    display: grid;
+    grid-template-columns: 1fr 4.5rem 7.5rem;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    padding: 0.35rem 0;
+}
+
+.shop .row-price {
+    text-align: right;
+}
+
+.shop .row-action {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.shop .row-name .stock-left,
+.shop .row-name .total-note {
+    display: block;
+    font-size: 1rem;
+    color: var(--color-muted);
+}
+
+/* Shipping rows: a small round marker shows the choice; once one is picked
+   the others step back */
+.shop .ship-option {
+    grid-template-columns: 1fr auto;
+    clear: both;
+    cursor: pointer;
+}
+
+.shop .ship-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.shop .ship-option .dot {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.6em;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    vertical-align: 0.05em;
+    transition: background-color var(--transition-speed);
+}
+
+.shop .ship-option input:checked + .dot {
+    background-color: currentColor;
+}
+
+.shop .ship-option input:focus-visible + .dot {
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+}
+
+.shop .ship-option:hover {
+    opacity: 0.7;
+}
+
+.shop .ship-to:has(input:checked) .ship-option {
+    color: var(--color-muted);
+}
+
+.shop .ship-to .ship-option:has(input:checked) {
+    color: var(--color-text);
+}
+
+.shop .order-note {
+    clear: both;
+    margin: 0.5rem 0 0;
+    font-size: 1rem;
+    color: var(--color-muted);
+}
+
+/* Total: same row shape, amount set large enough not to miss */
+.shop .order-total {
+    grid-template-columns: 1fr auto;
+    padding-bottom: var(--spacing-xs);
+}
+
+.shop .order-total .total-amount {
+    font-size: 1.75rem;
+    line-height: 1.2;
+}
+
+.shop .order-total[hidden] {
+    display: none;
+}
+
+/* Checkout spans the sheet, the last step */
+.shop .checkout {
+    display: block;
+    width: 100%;
+    font: inherit;
+    color: var(--color-bg);
+    background-color: var(--color-text);
+    border: 1px solid var(--color-text);
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    transition: opacity var(--transition-speed), background-color var(--transition-speed), color var(--transition-speed);
+}
+
+.shop .checkout:not(:disabled):hover {
+    opacity: 0.8;
+}
+
+.shop .checkout:disabled {
+    color: var(--color-muted);
+    background-color: transparent;
+    border-color: var(--color-border);
+    cursor: default;
+}
+
+.shop .checkout-hint,
+.shop .checkout-error {
+    margin: 0.5rem 0 0;
+    font-size: 1rem;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.shop .checkout-error {
+    margin: 0 0 0.75rem;
+}
+
+.shop .more-copies {
+    margin: var(--spacing-sm) 0 0;
+    font-size: 1rem;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+/* Narrow screens: price and action share the right column */
+@media (max-width: 420px) {
+    .shop .order-row:not(.ship-option):not(.order-total) {
+        grid-template-columns: 1fr auto auto;
+    }
+}
+
+/* Event photos: loose prints scattered on a desk. Each print's spot and
+   turn are set inline (--x, --y, --r) so the pile looks placed by hand,
+   with every photo mostly visible. Hovering lifts a print off the pile. */
+.events-section {
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    overflow: hidden;
+}
+
+.desk-group {
+    margin: 0;
+    width: min(1200px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.desk {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10.4;
+}
+
+.desk .print {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 27%;
+    padding: 3px;
+    background-color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    transform: rotate(var(--r));
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1),
+                box-shadow 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.desk .print:hover {
+    z-index: 2;
+    transform: rotate(var(--r)) translateY(-8px) scale(1.04);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+}
+
+/* Landing one by one: each print waits its turn (--n, set in base.njk)
+   and settles from slightly above into its own turn on the desk */
+.desk .print.reveal {
+    opacity: 0;
+    filter: blur(3px);
+    transform: rotate(var(--r)) translateY(-14px) scale(1.03);
+    transition: opacity 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+                filter 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+                transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+                box-shadow 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition-delay: calc(var(--n, 0) * 80ms);
+}
+
+.desk .print.reveal.is-visible {
+    opacity: 1;
+    filter: blur(0);
+    transform: rotate(var(--r));
+}
+
+.desk .print.reveal.is-visible:hover {
+    transform: rotate(var(--r)) translateY(-8px) scale(1.04);
+    transition-delay: 0s;
+}
+
+.desk .print picture,
+.desk .print img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Phones: a tall desk, two prints per row, still scattered */
+@media (max-width: 600px) {
+    .desk {
+        aspect-ratio: 10 / 23;
+    }
+
+    .desk .print {
+        width: 54%;
+        padding: 2px;
+    }
+
+    .desk .print:nth-child(1)  { left: 1%;  top: 0%; }
+    .desk .print:nth-child(2)  { left: 45%; top: 2%; }
+    .desk .print:nth-child(3)  { left: 3%;  top: 16.5%; }
+    .desk .print:nth-child(4)  { left: 43%; top: 18%; }
+    .desk .print:nth-child(5)  { left: 0%;  top: 33%; }
+    .desk .print:nth-child(6)  { left: 46%; top: 34.5%; }
+    .desk .print:nth-child(7)  { left: 2%;  top: 49.5%; }
+    .desk .print:nth-child(8)  { left: 44%; top: 51%; }
+    .desk .print:nth-child(9)  { left: 1%;  top: 66%; }
+    .desk .print:nth-child(10) { left: 45%; top: 67.5%; }
+    .desk .print:nth-child(11) { left: 3%;  top: 81%; }
+    .desk .print:nth-child(12) { left: 43%; top: 81.5%; }
+}
+
+/* Issue previews: every photo at the full content width, stacked, with
+   the issue name as the only caption. Same dark stage as the stats
+   section above it. */
+.issues-section {
+    padding: var(--spacing-lg) var(--spacing-sm);
+    background-color: #161514;
+    color: #f5f5f5;
+}
+
+.issue-preview {
+    max-width: var(--width-wide);
+    margin: 0 auto var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.issue-preview:last-child {
+    margin-bottom: 0;
+}
+
+.issue-preview picture,
+.issue-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.issue-preview figcaption {
+    margin-top: var(--spacing-xs);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.issue-preview .sold-out {
+    color: #888;
+}
+
+/* “buy ↓” jumps down to the order form. A firmer underline than the
+   light-background links, since a faint one disappears on the dark stage. */
+.issue-preview figcaption a {
+    text-decoration: underline;
+    text-decoration-color: rgba(245, 245, 245, 0.7);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: opacity var(--transition-speed), text-decoration-color var(--transition-speed);
+}
+
+.issue-preview figcaption a:hover {
+    opacity: 0.6;
+}
+
+/* Order confirmation, bottom centre. Rises in with the same soft blur as the
+   scroll reveals, just quicker. */
+.toast {
+    position: fixed;
+    bottom: calc(var(--spacing-sm) + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    z-index: 10;
+    width: max-content;
+    text-align: center;
+    max-width: calc(100vw - 2 * var(--spacing-xs));
+    padding: 0.5rem 0.875rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 2px 12px var(--color-shadow);
+    pointer-events: none;
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate(-50%, 8px);
+    transition: opacity 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+                filter 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+                transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.toast.is-visible {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast,
+    .toast.is-visible {
+        filter: none;
+        transform: translate(-50%, 0);
+    }
 }
 
 .signoff-section .description-inner {
@@ -353,25 +831,6 @@ h2.subtitle {
     :root {
         --font-size-body: 1.125rem; /* 18px */
     }
-
-    /* Shrink the loop stage to the image so there isn't a tall empty
-       band between the slideshow and the text section below it */
-    .loop-section {
-        min-height: 0;
-    }
-
-    .slideshow {
-        height: 80vh;
-        height: 80svh;
-    }
-
-    /* Center images vertically so they scale from the middle outwards,
-       not anchored to a fixed point near the top */
-    .slideshow picture {
-        align-items: center;
-        padding: 4vh 0;
-        padding: 4svh 0;
-    }
 }
 
 .description-inner p {
@@ -382,60 +841,14 @@ h2.subtitle {
     margin-bottom: 0;
 }
 
-/* Image loop — full-bleed dark stage cycling full-quality images */
-.loop-section {
-    padding: 0;
-    background-color: #161514;
-}
-
-.slideshow {
-    position: relative;
-    width: 100%;
-    height: 100vh;
-    height: 100svh;
-    margin: 0;
-    overflow: hidden;
-    background-color: #161514;
-}
-
-.slideshow picture {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 25vh 0 12vh;
-    padding: 25svh 0 12svh;
-    transition: opacity 0.15s ease;
-}
-
-.slideshow picture.active {
-    opacity: 1;
-}
-
-/* In dark mode, match the dark photo/stat stages to the site background.
-   Placed after the light-mode #161514 declarations above so it wins on
-   source order (equal specificity). */
+/* In dark mode, match the dark stats stage to the site background.
+   Placed after the light-mode #161514 declaration so it wins on source
+   order (equal specificity). */
 @media (prefers-color-scheme: dark) {
     .stats-section,
-    .loop-section,
-    .slideshow,
-    .slideshow picture {
+    .issues-section {
         background-color: var(--color-bg);
     }
-}
-
-.slideshow img {
-    max-width: 65%;
-    max-height: 62vh;
-    max-height: 62svh;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    border-radius: 0;
 }
 
 .bookmark-section picture,

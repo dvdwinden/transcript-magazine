@@ -1,0 +1,15 @@
+{
+  "name": "transcript-checkout",
+  "private": true,
+  "type": "module",
+  "description": "Creates a Stripe Checkout session for the TRANSCRIPT shop",
+  "scripts": {
+    "dev": "SITE_URL=${SITE_URL:-http://localhost:8080} node --env-file=.env dev-server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "stripe": "^23.2.0"
+  }
+}

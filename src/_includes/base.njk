@@ -10,6 +10,7 @@
     <title>{{ siteTitle }}</title>
     <meta name="description" content="{{ siteDesc }}">
     <link rel="canonical" href="{{ siteUrl }}/">
+    {% if noindex %}<meta name="robots" content="noindex">{% endif %}
     <meta name="theme-color" content="#ffffff">
 
     <!-- Open Graph -->
@@ -38,91 +39,142 @@
         {{ content | safe }}
     </main>
     <script>
-        // Image loop — show each frame for 0.5s
-        const slideshow = document.querySelector('.slideshow');
-        if (slideshow) {
-            const frames = Array.from(slideshow.querySelectorAll('picture'));
-            if (frames.length) {
-                // Decode every frame up front so there's no white flash on first pass
-                slideshow.querySelectorAll('img').forEach(img => {
-                    img.loading = 'eager';
-                    if (img.decode) { img.decode().catch(() => {}); }
+        // Order form: each destination shows its postage, the total appears as
+        // soon as the order is complete,
+        // and checkout only lights up once there's an issue and a destination.
+        // Without JS the form still posts; the server bounces incomplete orders.
+        const shop = document.querySelector('.shop');
+        if (shop) {
+            const checkout = shop.querySelector('.checkout');
+            const hint = shop.querySelector('.checkout-hint');
+            const total = shop.querySelector('.order-total');
+            const euro = (cents) => '€' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100);
+            const SMALL_MAX_COPIES = {{ shipping.SMALL_MAX_COPIES }};
+
+            const update = () => {
+                const issues = [...shop.querySelectorAll('input[name="issue"]:checked')];
+                const region = shop.querySelector('input[name="region"]:checked');
+                // An issue in the order swaps "add to order" for its copies counter
+                shop.querySelectorAll('input[name="issue"]').forEach((box) => {
+                    const qty = box.closest('.order-row').querySelector('.qty');
+                    if (!qty) return;
+                    qty.hidden = !box.checked;
+                    const count = qty.querySelector('input');
+                    qty.querySelector('[data-step="1"]').disabled = +count.value >= +count.max;
+                    box.closest('label').hidden = box.checked;
                 });
-
-                // Give each frame a slightly different size so the loop feels
-                // more random / less uniform. Images run a bit larger on mobile.
-                const mobile = window.matchMedia('(max-width: 600px)').matches;
-                const widthBase = mobile ? 82 : 65;
-                const heightBase = mobile ? 60 : 62;
-                frames.forEach((f) => {
-                    const img = f.querySelector('img');
-                    if (img) {
-                        const scale = 0.6 + Math.random() * 0.4; // 0.6–1.0 of the cap
-                        img.style.maxWidth = (widthBase * scale).toFixed(1) + '%';
-                        img.style.maxHeight = (heightBase * scale).toFixed(1) + 'svh';
-                    }
+                const copies = (box) => +box.closest('.order-row').querySelector('.qty input').value;
+                // Postage follows the number of copies: small parcel up to the
+                // limit in shipping.mjs, a full parcel above it
+                const totalCopies = issues.reduce((n, i) => n + copies(i), 0);
+                const size = totalCopies > SMALL_MAX_COPIES ? 'large' : 'small';
+                shop.querySelectorAll('input[name="region"]').forEach((r) => {
+                    r.closest('label').querySelector('.ship-price').textContent = euro(+r.dataset[size]);
                 });
-
-                const shuffle = (a) => {
-                    for (let i = a.length - 1; i > 0; i--) {
-                        const j = Math.floor(Math.random() * (i + 1));
-                        [a[i], a[j]] = [a[j], a[i]];
-                    }
-                    return a;
-                };
-
-                // Build a play order that spreads each group evenly across the
-                // whole sequence, so same-issue/same-shoot frames never cluster.
-                const buildOrder = () => {
-                    const groups = {};
-                    frames.forEach((f) => {
-                        const img = f.querySelector('img');
-                        const src = (img && (img.currentSrc || img.src)) || '';
-                        const m = src.match(/issue-(one|two|three)/);
-                        const key = (m ? m[1] : 'other') + (/event/.test(src) ? '-event' : '');
-                        (groups[key] = groups[key] || []).push(f);
-                    });
-                    // Give each frame a fractional slot evenly spaced within its
-                    // group (plus jitter), then sort — large groups get spread out
-                    // across the full run instead of clumping at the tail.
-                    const items = [];
-                    Object.values(groups).forEach((g) => {
-                        shuffle(g);
-                        g.forEach((f, k) => items.push({ f, pos: (k + Math.random()) / g.length }));
-                    });
-                    items.sort((a, b) => a.pos - b.pos);
-                    return items.map((x) => x.f);
-                };
-
-                let order = buildOrder();
-                let i = 0;
-                order[0].classList.add('active');
-
-                const advance = () => {
-                    order[i].classList.remove('active');
-                    i++;
-                    if (i >= order.length) { i = 0; order = buildOrder(); } // re-mix each loop
-                    order[i].classList.add('active');
-                };
-
-                // Only run the loop while it's on-screen and the tab is visible
-                let timer = null;
-                let onScreen = false;
-                const startLoop = () => { if (!timer && onScreen && !document.hidden) timer = setInterval(advance, 500); };
-                const stopLoop = () => { if (timer) { clearInterval(timer); timer = null; } };
-
-                if ('IntersectionObserver' in window) {
-                    new IntersectionObserver((entries) => {
-                        onScreen = entries[0].isIntersecting;
-                        if (onScreen) startLoop(); else stopLoop();
-                    }, { threshold: 0 }).observe(slideshow);
-                } else {
-                    onScreen = true;
-                    startLoop();
+                const ready = issues.length > 0 && region;
+                checkout.disabled = !ready;
+                if (ready) {
+                    const postage = +region.dataset[size];
+                    const sum = issues.reduce((n, i) => n + i.dataset.price * copies(i), 0) + postage;
+                    total.querySelector('.total-amount').textContent = euro(sum);
+                    total.querySelector('.total-note').textContent = `including ${euro(postage)} postage`;
                 }
-                document.addEventListener('visibilitychange', () => {
-                    if (document.hidden) stopLoop(); else startLoop();
-                });
+                total.hidden = !ready;
+                hint.hidden = ready;
+                hint.textContent = !issues.length && !region ? 'Add an issue and choose where to ship'
+                    : !issues.length ? 'Add an issue to your order'
+                    : 'Choose where to ship';
+            };
+
+            // Small confirmation, bottom centre, whenever an issue goes in or out
+            const toast = document.querySelector('.toast');
+            let toastTimer = null;
+            const showToast = (...parts) => {
+                toast.replaceChildren(...parts);
+                toast.classList.add('is-visible');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2500);
+            };
+
+            // − and + change the number of copies; − at one copy takes the issue out
+            shop.addEventListener('click', (event) => {
+                const step = event.target.closest('.step');
+                if (!step) return;
+                const line = step.closest('.order-row');
+                const box = line.querySelector('input[name="issue"]');
+                const count = line.querySelector('.qty input');
+                const next = +count.value + +step.dataset.step;
+                if (next < 1) {
+                    box.checked = false;
+                    box.dispatchEvent(new Event('change', { bubbles: true }));
+                    box.focus();
+                    return;
+                }
+                count.value = Math.min(+count.max, next);
+                update();
+                const name = document.createElement('em');
+                name.textContent = line.querySelector('em').textContent;
+                showToast(name, ` × ${count.value} in your order`);
+            });
+
+            shop.addEventListener('change', (event) => {
+                update();
+                const input = event.target;
+                if (input.name === 'issue' && input.checked) {
+                    input.closest('.order-row').querySelector('.qty input').value = 1;
+                    update();
+                }
+                if (toast && input.name === 'issue') {
+                    const name = document.createElement('em');
+                    name.textContent = input.closest('.order-row').querySelector('.row-name em').textContent;
+                    showToast(name, input.checked ? ' added to your order' : ' removed from your order');
+                }
+            });
+            update();
+            // The browser can restore checked boxes on back navigation
+            window.addEventListener('pageshow', update);
+
+            // Live stock from Stripe: sold-out issues close, low ones say how
+            // many are left, and nobody can add more copies than exist. If the
+            // lookup fails the form still works; checkout re-checks stock anyway.
+            fetch('{{ checkoutUrl | replace("/api/checkout", "/api/stock") }}')
+                .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+                .then(({ lowAt, issues }) => {
+                    for (const [id, left] of Object.entries(issues)) {
+                        if (left === null) continue;
+                        const box = shop.querySelector(`input[name="issue"][value="${id}"]`);
+                        if (!box) continue;
+                        const line = box.closest('.order-row');
+                        const count = line.querySelector('.qty input');
+                        if (left === 0) {
+                            const soldOut = document.createElement('span');
+                            soldOut.className = 'sold-out';
+                            soldOut.textContent = 'sold out';
+                            line.classList.add('is-sold-out');
+                            line.querySelector('.row-price').textContent = '';
+                            line.querySelector('.row-action').replaceChildren(soldOut);
+                            continue;
+                        }
+                        count.max = Math.min(+count.max, left);
+                        if (+count.value > left) count.value = left;
+                        if (left <= lowAt) {
+                            const note = document.createElement('span');
+                            note.className = 'stock-left';
+                            note.textContent = `only ${left} left`;
+                            line.querySelector('.row-name').append(note);
+                        }
+                    }
+                    update();
+                })
+                .catch(() => {});
+
+            const checkoutStatus = new URLSearchParams(location.search).get('checkout');
+            if (checkoutStatus === 'error' || checkoutStatus === 'stock') {
+                const message = shop.querySelector('.checkout-error');
+                if (checkoutStatus === 'stock') {
+                    message.textContent = 'Fewer copies are left than you asked for. The form now shows what’s available.';
+                }
+                message.hidden = false;
             }
         }
 
@@ -131,7 +183,7 @@
         // the text inside, not the whole section.
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-            const reveals = document.querySelectorAll('.logo-header img, .subtitle, .postcard, .description-inner, .bookmark-section picture');
+            const reveals = document.querySelectorAll('.logo-header img, .subtitle, .postcard, .description-inner, .bookmark-section picture, .desk-group figcaption, .issue-preview picture, .issue-preview figcaption');
             reveals.forEach(el => el.classList.add('reveal'));
             const revealObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
@@ -139,6 +191,21 @@
                 });
             }, { rootMargin: '0px 0px -20% 0px', threshold: 0 });
             reveals.forEach(el => revealObserver.observe(el));
+
+            // Event prints land on the desk one by one, in quick succession,
+            // when the pile scrolls into view (each waits --n × a beat)
+            const desk = document.querySelector('.desk');
+            if (desk) {
+                const prints = desk.querySelectorAll('.print');
+                prints.forEach((p, i) => {
+                    p.style.setProperty('--n', i);
+                    p.classList.add('reveal');
+                });
+                new IntersectionObserver((entries) => {
+                    const visible = entries[0].isIntersecting;
+                    prints.forEach(p => p.classList.toggle('is-visible', visible));
+                }, { rootMargin: '0px 0px -20% 0px', threshold: 0 }).observe(desk);
+            }
         }
     </script>
 </body>

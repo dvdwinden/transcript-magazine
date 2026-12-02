@@ -109,7 +109,7 @@ description: TRANSCRIPT is a seasonal magazine, featuring literary essays, short
     <fieldset class="order-section ship-to">
       <legend><em>SHIP TO</em></legend>
       {%- for id, region in shipping.REGIONS %}
-      <label class="order-row ship-option"><span class="row-name"><input type="radio" name="region" value="{{ id }}"{% if loop.first %} required{% endif %} data-small="{{ region.small.amount }}" data-large="{{ region.large.amount }}"><span class="dot" aria-hidden="true"></span>{{ region.label }}</span><output class="row-price ship-price">{{ region.small.amount | euro }}</output></label>
+      <label class="order-row ship-option"><span class="row-name"><input type="radio" name="region" value="{{ id }}"{% if loop.first %} required{% endif %} data-small="{{ region.small.amount }}"{% if region.medium %} data-medium="{{ region.medium.amount }}"{% endif %} data-large="{{ region.large.amount }}"><span class="dot" aria-hidden="true"></span>{{ region.label }}</span><output class="row-price ship-price">{{ region.small.amount | euro }}</output></label>
       {%- endfor %}
       <p class="order-note">Up to {{ shipping.SMALL_MAX_COPIES }} copies go as a letterbox parcel, more as a parcel.</p>
     </fieldset>

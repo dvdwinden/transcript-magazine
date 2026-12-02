@@ -50,6 +50,10 @@
             const total = shop.querySelector('.order-total');
             const euro = (cents) => '€' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100);
             const SMALL_MAX_COPIES = {{ shipping.SMALL_MAX_COPIES }};
+            const MEDIUM_MAX_COPIES = {{ shipping.MEDIUM_MAX_COPIES }};
+            // Mirrors sizeFor in shipping.mjs
+            const sizeFor = (r, n) => n <= SMALL_MAX_COPIES ? 'small'
+                : n <= MEDIUM_MAX_COPIES && r.dataset.medium ? 'medium' : 'large';
 
             const update = () => {
                 const issues = [...shop.querySelectorAll('input[name="issue"]:checked')];
@@ -64,17 +68,15 @@
                     box.closest('label').hidden = box.checked;
                 });
                 const copies = (box) => +box.closest('.order-row').querySelector('.qty input').value;
-                // Postage follows the number of copies: small parcel up to the
-                // limit in shipping.mjs, a full parcel above it
+                // Postage follows the number of copies, per the limits in shipping.mjs
                 const totalCopies = issues.reduce((n, i) => n + copies(i), 0);
-                const size = totalCopies > SMALL_MAX_COPIES ? 'large' : 'small';
                 shop.querySelectorAll('input[name="region"]').forEach((r) => {
-                    r.closest('label').querySelector('.ship-price').textContent = euro(+r.dataset[size]);
+                    r.closest('label').querySelector('.ship-price').textContent = euro(+r.dataset[sizeFor(r, totalCopies)]);
                 });
                 const ready = issues.length > 0 && region;
                 checkout.disabled = !ready;
                 if (ready) {
-                    const postage = +region.dataset[size];
+                    const postage = +region.dataset[sizeFor(region, totalCopies)];
                     const sum = issues.reduce((n, i) => n + i.dataset.price * copies(i), 0) + postage;
                     total.querySelector('.total-amount').textContent = euro(sum);
                     total.querySelector('.total-note').textContent = `including ${euro(postage)} postage`;

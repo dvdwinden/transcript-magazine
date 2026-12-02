@@ -9,15 +9,20 @@
 //   NL €3.92 → €4.75
 //   EU & UK flat rate from the dearest checked: UK €8.33 → €10.25
 //   (Spain €8.18, France €7.68, Germany €6.93)
-// 3+ copies, parcel:
+// 3 copies to the EU, small parcel Europe: €8.72 → €10.75
+// 3+ copies otherwise (4+ to the EU), parcel:
 //   NL €8.00 → €9.75   EU (Spain, dearest checked) €14.95 → €18.25
 //   UK €17.07 → €20.75
 
 // Most copies of one issue in a single order; bigger orders go by email
 export const MAX_COPIES_PER_ISSUE = 3;
 
-// Orders up to this many copies go as a letterbox parcel; more go as a parcel
+// Orders up to this many copies go as a letterbox parcel
 export const SMALL_MAX_COPIES = 2;
+
+// Orders up to this many copies go as a small parcel where a region has one
+// (only the EU); more go as a parcel
+export const MEDIUM_MAX_COPIES = 3;
 
 const EU_WITHOUT_NL = [
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE',
@@ -35,6 +40,7 @@ export const REGIONS = {
     label: 'EU',
     countries: EU_WITHOUT_NL,
     small: { name: 'Letterbox parcel, PostNL', amount: 1025 },
+    medium: { name: 'Small parcel, PostNL', amount: 1075 },
     large: { name: 'Parcel, PostNL', amount: 1825 },
   },
   uk: {
@@ -45,10 +51,17 @@ export const REGIONS = {
   },
 };
 
+// 'small', 'medium' or 'large'. The order form in base.njk mirrors this.
+export function sizeFor(region, copies) {
+  if (copies <= SMALL_MAX_COPIES) return 'small';
+  if (copies <= MEDIUM_MAX_COPIES && region.medium) return 'medium';
+  return 'large';
+}
+
 export function postageFor(regionId, copies) {
   const region = REGIONS[regionId];
   if (!region) return null;
-  return copies <= SMALL_MAX_COPIES ? region.small : region.large;
+  return region[sizeFor(region, copies)];
 }
 
-export default { MAX_COPIES_PER_ISSUE, SMALL_MAX_COPIES, REGIONS };
+export default { MAX_COPIES_PER_ISSUE, SMALL_MAX_COPIES, MEDIUM_MAX_COPIES, REGIONS };
